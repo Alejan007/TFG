@@ -1,4 +1,4 @@
-package Java;
+package smartbiz.model;
 
 public class Provedor {
     private int id;

@@ -1,4 +1,4 @@
-package Java;
+package smartbiz.model;
 
 public class LineaFactura {
     private int id;

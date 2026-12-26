@@ -1,4 +1,4 @@
-package Java;
+package smartbiz.model;
 
 import java.util.ArrayList;
 import java.util.List;

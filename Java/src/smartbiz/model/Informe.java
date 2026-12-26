@@ -1,4 +1,4 @@
-package Java;
+package smartbiz.model;
 
 import java.util.Date;
 
