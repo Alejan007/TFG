@@ -24,14 +24,13 @@ public class LineaFacturaDAOJDBC implements ILineaFacturaDAO {
 
 	@Override
 	public void insertar(LineaFactura l, Connection conn) throws AccesoDatosException {
-		String sql = "INSERT INTO linea_factura (descripcion, cantidad, precio_unitario, subtotal, id_factura, id_categoria) VALUES (?, ?, ?, ?, ?, ?)";
+		String sql = "INSERT INTO t_linea_factura (descripcion, cantidad, precio_unitario, id_factura, id_categoria) VALUES (?, ?, ?, ?, ?)";
 		try (PreparedStatement ps = conn.prepareStatement(sql)) {
 			ps.setString(1, l.getDescripcion());
 			ps.setInt(2, l.getCantidad());
 			ps.setFloat(3, l.getPrecioUnitario());
-			ps.setFloat(4, l.calcularSubtotal());
-			ps.setInt(5, l.getIdFactura());
-			ps.setInt(6, l.getIdCategoria());
+			ps.setInt(4, l.getIdFactura());
+			ps.setInt(5, l.getIdCategoria());
 			ps.executeUpdate();
 		} catch (SQLException e) {
 			throw new AccesoDatosException("Error al insertar línea de factura", e);
@@ -41,13 +40,13 @@ public class LineaFacturaDAOJDBC implements ILineaFacturaDAO {
 	@Override
 	public List<LineaFactura> listarPorFactura(int idFactura) throws AccesoDatosException {
 		List<LineaFactura> lista = new ArrayList<>();
-		String sql = "SELECT id, descripcion, cantidad, precio_unitario, subtotal, id_factura, id_categoria FROM linea_factura WHERE id_factura = ?";
+		String sql = "SELECT id_linea, descripcion, cantidad, precio_unitario, id_factura, id_categoria FROM t_linea_factura WHERE id_factura = ?";
 		try (Connection conn = GestorConfiguración.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 			ps.setInt(1, idFactura);
 			try (ResultSet rs = ps.executeQuery()) {
 				while (rs.next()) {
 					LineaFactura l = new LineaFactura();
-					l.setId(rs.getInt("id"));
+					l.setId(rs.getInt("id_linea"));
 					l.setDescripcion(rs.getString("descripcion"));
 					l.setCantidad(rs.getInt("cantidad"));
 					l.setPrecioUnitario(rs.getFloat("precio_unitario"));
@@ -65,7 +64,7 @@ public class LineaFacturaDAOJDBC implements ILineaFacturaDAO {
 
 	@Override
 	public void eliminarPorFactura(int idFactura, Connection conn) throws AccesoDatosException {
-		String sql = "DELETE FROM linea_factura WHERE id_factura = ?";
+		String sql = "DELETE FROM t_linea_factura WHERE id_factura = ?";
 		try (PreparedStatement ps = conn.prepareStatement(sql)) {
 			ps.setInt(1, idFactura);
 			ps.executeUpdate();

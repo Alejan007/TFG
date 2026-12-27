@@ -16,12 +16,11 @@ public class InformeDAOJDBC implements IInformeDAO {
 
 	@Override
 	public void insertar(Informe i) throws AccesoDatosException {
-		String sql = "INSERT INTO informe (fecha_generacion, tipo, id_comparativa, id_negocio) VALUES (?, ?, ?, ?)";
+		String sql = "INSERT INTO t_informe (fecha_generacion, tipo, id_comparativa) VALUES (?, ?, ?)";
 		try (Connection conn = GestorConfiguración.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 			ps.setTimestamp(1, i.getFechaGeneracion() != null ? new Timestamp(i.getFechaGeneracion().getTime()) : null);
 			ps.setString(2, i.getTipo());
 			ps.setInt(3, i.getIdComparativa());
-			ps.setInt(4, i.getIdNegocio());
 			ps.executeUpdate();
 		} catch (SQLException e) {
 			throw new AccesoDatosException("Error al insertar informe", e);
@@ -30,7 +29,7 @@ public class InformeDAOJDBC implements IInformeDAO {
 
 	@Override
 	public Informe buscarPorId(int id) throws AccesoDatosException {
-		String sql = "SELECT id, fecha_generacion, tipo, id_comparativa, id_negocio FROM informe WHERE id = ?";
+		String sql = "SELECT i.id_informe, i.fecha_generacion, i.tipo, i.id_comparativa, c.id_negocio FROM t_informe i LEFT JOIN t_comparativa c ON i.id_comparativa = c.id_comparativa WHERE i.id_informe = ?";
 		try (Connection conn = GestorConfiguración.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 			ps.setInt(1, id);
 			try (ResultSet rs = ps.executeQuery()) {
@@ -46,7 +45,7 @@ public class InformeDAOJDBC implements IInformeDAO {
 	@Override
 	public List<Informe> listarPorNegocio(int idNegocio) throws AccesoDatosException {
 		List<Informe> lista = new ArrayList<>();
-		String sql = "SELECT id, fecha_generacion, tipo, id_comparativa, id_negocio FROM informe WHERE id_negocio = ?";
+		String sql = "SELECT i.id_informe, i.fecha_generacion, i.tipo, i.id_comparativa, c.id_negocio FROM t_informe i INNER JOIN t_comparativa c ON i.id_comparativa = c.id_comparativa WHERE c.id_negocio = ?";
 		try (Connection conn = GestorConfiguración.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 			ps.setInt(1, idNegocio);
 			try (ResultSet rs = ps.executeQuery()) {
@@ -61,7 +60,7 @@ public class InformeDAOJDBC implements IInformeDAO {
 
 	@Override
 	public void eliminar(int id) throws AccesoDatosException {
-		String sql = "DELETE FROM informe WHERE id = ?";
+		String sql = "DELETE FROM t_informe WHERE id_informe = ?";
 		try (Connection conn = GestorConfiguración.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 			ps.setInt(1, id);
 			ps.executeUpdate();
@@ -72,7 +71,7 @@ public class InformeDAOJDBC implements IInformeDAO {
 
 	private Informe mapear(ResultSet rs) throws SQLException {
 		Informe i = new Informe();
-		i.setId(rs.getInt("id"));
+		i.setId(rs.getInt("id_informe"));
 		i.setFechaGeneracion(rs.getTimestamp("fecha_generacion"));
 		i.setTipo(rs.getString("tipo"));
 		i.setIdComparativa(rs.getInt("id_comparativa"));

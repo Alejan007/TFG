@@ -17,7 +17,7 @@ public class UsuarioDAOJDBC implements IUsuarioDAO {
 
 	@Override
 	public void insertar(Usuario u) throws AccesoDatosException {
-		String sql = "INSERT INTO usuario (nombre, email, contrasena, fecha_registro) VALUES (?, ?, ?, ?)";
+		String sql = "INSERT INTO t_usuario (nombre, email, contrasena, fecha_registro) VALUES (?, ?, ?, ?)";
 		try (Connection conn = GestorConfiguración.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 			ps.setString(1, u.getNombre());
 			ps.setString(2, u.getEmail());
@@ -31,7 +31,7 @@ public class UsuarioDAOJDBC implements IUsuarioDAO {
 
 	@Override
 	public Usuario buscarPorId(int id) throws AccesoDatosException {
-		String sql = "SELECT id, nombre, email, contrasena, fecha_registro FROM usuario WHERE id = ?";
+		String sql = "SELECT id_usuario, nombre, email, contrasena, fecha_registro FROM t_usuario WHERE id_usuario = ?";
 		try (Connection conn = GestorConfiguración.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 			ps.setInt(1, id);
 			try (ResultSet rs = ps.executeQuery()) {
@@ -47,7 +47,7 @@ public class UsuarioDAOJDBC implements IUsuarioDAO {
 	@Override
 	public List<Usuario> listar() throws AccesoDatosException {
 		List<Usuario> lista = new ArrayList<>();
-		String sql = "SELECT id, nombre, email, contrasena, fecha_registro FROM usuario";
+		String sql = "SELECT id_usuario, nombre, email, contrasena, fecha_registro FROM t_usuario";
 		try (Connection conn = GestorConfiguración.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);
 				ResultSet rs = ps.executeQuery()) {
@@ -61,7 +61,7 @@ public class UsuarioDAOJDBC implements IUsuarioDAO {
 
 	@Override
 	public void actualizar(Usuario u) throws AccesoDatosException {
-		String sql = "UPDATE usuario SET nombre = ?, email = ?, contrasena = ? WHERE id = ?";
+		String sql = "UPDATE t_usuario SET nombre = ?, email = ?, contrasena = ? WHERE id_usuario = ?";
 		try (Connection conn = GestorConfiguración.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 			ps.setString(1, u.getNombre());
 			ps.setString(2, u.getEmail());
@@ -75,7 +75,7 @@ public class UsuarioDAOJDBC implements IUsuarioDAO {
 
 	@Override
 	public void eliminar(int id) throws AccesoDatosException {
-		String sql = "DELETE FROM usuario WHERE id = ?";
+		String sql = "DELETE FROM t_usuario WHERE id_usuario = ?";
 		try (Connection conn = GestorConfiguración.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 			ps.setInt(1, id);
 			ps.executeUpdate();
@@ -86,7 +86,7 @@ public class UsuarioDAOJDBC implements IUsuarioDAO {
 
 	private Usuario mapear(ResultSet rs) throws SQLException {
 		Usuario u = new Usuario();
-		u.setId(rs.getInt("id"));
+		u.setId(rs.getInt("id_usuario"));
 		u.setNombre(rs.getString("nombre"));
 		u.setEmail(rs.getString("email"));
 		u.setContrasena(rs.getString("contrasena"));
